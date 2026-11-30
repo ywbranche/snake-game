@@ -55,8 +55,9 @@ createGame(random), 4c/4d eating in step(game, random) + stepInterval(level)
 6 victory (46 tests passing). js/game.js now implements every gameplay rule
 (FR-3–FR-8, FR-10, FR-14). Tests use newGame() = createGame(() => 0) so food
 placement is predictable.
-Next: state-machine.js and input.js (pure, TDD), then the browser side
-(design §8 steps 3–8).
+js/state-machine.js: transition(screen, event) → { screen, action }
+(57 tests passing across 2 test files).
+Next: input.js (pure, TDD), then the browser side (design §8 steps 3–8).
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)

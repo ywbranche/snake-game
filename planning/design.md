@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | Project 001 – Snake Game |
-| **Document version** | 1.1 |
+| **Document version** | 1.2 |
 | **Status** | **Approved by owner (2026-11-23)** |
 | **Date** | 2026-11-23 |
 | **Based on** | `planning/requirements.md` v1.0 |
@@ -162,6 +162,8 @@ A **state machine** is a model where the app is always in exactly **one state** 
 | *any* | *anything else* | *(unchanged)* | Ignored |
 
 Arrow keys are only handled on the **Playing** screen. In every other screen they are ignored.
+
+**Implementation note (v1.2):** `transition(screen, event)` in `state-machine.js` returns `{ screen, action }`. The "Side effect" column above becomes the `action` value: `"newGame"` (create a new game), `"saveBest"` (save the personal best), `"resetTimer"` (reset the loop timer), or `null` (nothing). The state machine only *names* the action; `main.js` performs it. Event names: `enter`, `space`, `focusLost`, `died`, `won`.
 
 **Assumption:** Enter on Game Over/Victory goes straight into a new game, not back to the Start screen. This matches FR-13 and FR-14 ("starts a new game").
 
@@ -424,3 +426,4 @@ No open questions remain.
 | 0.2 | 2026-11-23 | Owner decisions A1–A8 recorded. A7 changed to 1 queued turn (§3.1, §5.4, §6, §7.1). Contrast values replaced with calculated ratios. Tail-collision rule made explicit (§5.2.1) with dedicated tests (T-TAIL-1 to 5); the incorrect "eating" exception from v0.1 removed. Open question Q1 added, then resolved: (a) ignore extra presses. Still a draft. |
 | 1.0 | 2026-11-23 | Assumptions confirmed; design approved by owner for the Implementation phase. |
 | 1.1 | 2026-11-23 | §5.2 clarified with owner approval: `step()` returns only the new state, and events are read from it (`status`, `score`). No behavior change. |
+| 1.2 | 2026-11-25 | §4: owner approved `transition()` returning `{ screen, action }`; action and event names recorded. No behavior change. |
