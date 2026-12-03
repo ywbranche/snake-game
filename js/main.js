@@ -18,13 +18,16 @@
 //   5b: the game loop: moving, eating, dying, winning.
 //   5c: auto-pause when the window loses focus (FR-12).
 //   6c: personal best loaded from and saved to localStorage (FR-15).
+//   7a: board sized to the window, sharp on high-resolution screens.
+//   7b: glow and food pulse; pulse off with reduced motion (NFR-6).
+//   7c: "desktop only" message on phones and tablets (FR-18).
 
-import { GRID_COLUMNS, MAX_FRAME_GAP_MS } from "./config.js";
+import { MAX_FRAME_GAP_MS } from "./config.js";
 import { createGame, queueTurn, step, stepInterval } from "./game.js";
 import { SCREENS, EVENTS, ACTIONS, transition } from "./state-machine.js";
 import { keyToAction } from "./input.js";
-import { drawGame } from "./renderer.js";
-import { showScreen, updateHud, showResults } from "./ui.js";
+import { drawGame, fitCellSize, sizeCanvas } from "./renderer.js";
+import { showScreen, updateHud, showResults, showMobileMessage } from "./ui.js";
 import { getBrowserStorage, loadBest, saveBest } from "./storage.js";
 
 // ── Canvas ──────────────────────────────────────────────────────────────────
@@ -32,9 +35,26 @@ import { getBrowserStorage, loadBest, saveBest } from "./storage.js";
 const canvas = document.getElementById("board");
 const context = canvas.getContext("2d");
 
-// Size of one cell in pixels. For now it comes from the canvas's fixed size
-// in index.html (480 ÷ 20 = 24). Step 7 will size the board to the window.
-const cellSize = canvas.width / GRID_COLUMNS;
+const hud = document.querySelector(".hud");
+
+// Room around the board that it must not use, in CSS pixels: the page's
+// padding (16 px on each side), the gap between HUD and board (16 px), the
+// board's border (2 px on each side), plus a little breathing room.
+const PAGE_SPACE = 64;
+
+// Size of one cell in CSS pixels. Set by resizeBoard(), which runs at start
+// and whenever the window changes size (FR-17).
+let cellSize = 0;
+
+// Make the board as large as the window allows, and sharp on high-resolution
+// screens (NFR-9). Browser zoom and moving the window to another monitor
+// also fire "resize", so those are handled too.
+function resizeBoard() {
+  const availableWidth = window.innerWidth - PAGE_SPACE;
+  const availableHeight = window.innerHeight - hud.offsetHeight - PAGE_SPACE;
+  cellSize = fitCellSize(availableWidth, availableHeight);
+  sizeCanvas(canvas, context, cellSize, window.devicePixelRatio);
+}
 
 // ── App state (design §3.2) ─────────────────────────────────────────────────
 // Everything about the app AROUND the game. It's the one place main.js keeps
@@ -44,13 +64,25 @@ const cellSize = canvas.width / GRID_COLUMNS;
 // once, here; storage.js receives it as a parameter.
 const storage = getBrowserStorage();
 
+// The operating system's "reduce motion" accessibility setting (NFR-6).
+// matchMedia asks the browser the same question a CSS @media rule asks, but
+// from JavaScript. styles.css handles the HTML animations; this handles the
+// canvas (the food pulse).
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const app = {
   screen: SCREENS.START,
   game: null, // no game until the player presses Enter
   personalBest: loadBest(storage), // saved from a previous visit, or 0
   bestAtGameStart: 0, // to decide whether to show "NEW HIGH SCORE!" (FR-16)
   storageAvailable: storage !== null, // false → the game plays without saving
+  reducedMotion: reducedMotionQuery.matches, // true → no food pulse
 };
+
+// If the player changes the setting while the game is open, follow it.
+reducedMotionQuery.addEventListener("change", () => {
+  app.reducedMotion = reducedMotionQuery.matches;
+});
 
 // ── Game loop timing (design §5.1) ──────────────────────────────────────────
 // The browser redraws the screen about 60 times a second, but the snake moves
@@ -146,7 +178,7 @@ function frame(now) {
   // 3. Draw the board every frame, whatever the screen. It stays visible
   //    (dimmed) behind the Paused, Game Over, and Victory overlays.
   if (app.game !== null) {
-    drawGame(context, app.game, cellSize);
+    drawGame(context, app.game, cellSize, { time: now, reducedMotion: app.reducedMotion });
   }
 
   requestAnimationFrame(frame);
@@ -218,8 +250,21 @@ function handleVisibilityChange() {
 
 // ── Start up ────────────────────────────────────────────────────────────────
 
-document.addEventListener("keydown", handleKeyDown);
-window.addEventListener("blur", handleFocusLost);
-document.addEventListener("visibilitychange", handleVisibilityChange);
-updateUi();
-requestAnimationFrame(frame);
+// Phones and tablets get a message instead of the game (FR-18, design §5.7).
+// The media query asks: "is the main way of pointing a finger (coarse), with
+// no way to hover?" That's true for phones and tablets, but not for laptops
+// with a touch screen AND a trackpad or mouse, so those can still play.
+const isTouchOnlyDevice = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+resizeBoard();
+window.addEventListener("resize", resizeBoard);
+
+if (isTouchOnlyDevice) {
+  showMobileMessage(); // no keyboard listener and no game loop
+} else {
+  document.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("blur", handleFocusLost);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  updateUi();
+  requestAnimationFrame(frame);
+}

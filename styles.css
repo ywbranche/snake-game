@@ -114,6 +114,10 @@ body {
 
 #board {
   display: block;
+  /* The size set by renderer.js is the DRAWING area; the border goes outside
+     it. (With border-box, the border would squeeze the drawing by 4 px and
+     the browser would have to stretch it, making it slightly blurry.) */
+  box-sizing: content-box;
   background: var(--color-bg);
   border: 2px solid var(--color-accent);
   border-radius: 12px;

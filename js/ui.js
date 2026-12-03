@@ -9,7 +9,7 @@
 // should happen next; main.js tells it what to show.
 //
 // Design reference: planning/design.md §2, §5.5.
-// Requirements: FR-1, FR-9, FR-13, FR-14, FR-16.
+// Requirements: FR-1, FR-9, FR-13, FR-14, FR-16, FR-18.
 
 import { SCREENS } from "./state-machine.js";
 
@@ -87,4 +87,13 @@ export function showResults({ score, best, isNewBest }) {
     fields.best.textContent = String(best);
     fields.newBest.hidden = !isNewBest; // "NEW HIGH SCORE!" only when earned (FR-16)
   }
+}
+
+/**
+ * Show only the "desktop only" message, for phones and tablets (FR-18).
+ * It replaces the start screen; the game never starts on these devices.
+ */
+export function showMobileMessage() {
+  showScreen(null); // null matches no screen, so every game overlay is hidden
+  document.getElementById("screen-mobile").hidden = false;
 }

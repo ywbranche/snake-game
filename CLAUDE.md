@@ -77,8 +77,16 @@ main.js loads the best at startup and saves when beaten. 76 tests passing.
 Owner verified the best survives a reload.
 Note: the Browser preview pane often pauses requestAnimationFrame when not
 on screen, so automated play there is unreliable; owner verifies play.
-Next: step 7, polish (glow, food pulse, reduced motion, mobile message,
-resize to window + devicePixelRatio).
+Step 7 done (polish): 7a fitCellSize/sizeCanvas (board fits window in
+whole-pixel cells, devicePixelRatio sharpness; #board is content-box;
+MIN_CELL_SIZE in config); 7b canvas glow (shadowBlur scaled by transform),
+foodPulseScale (FOOD_PULSE_MS/AMOUNT), reduced motion via matchMedia;
+7c touch-only devices get "DESKTOP ONLY" (FR-18). tests/renderer.test.js
+added: 86 tests passing.
+Preview-pane quirks: viewport emulation doesn't fire `resize`; rAF often
+paused when the pane isn't on screen.
+Next: step 8, planning/manual-test-checklist.md, then connect Vercel and
+deploy (owner approval needed: new service + SDLC phase change).
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)

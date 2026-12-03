@@ -47,6 +47,19 @@ export const POINTS_PER_LEVEL = 10;
 // At most one turn can wait for the next step; extra presses are ignored.
 export const MAX_QUEUED_TURNS = 1;
 
+// ── Board size on screen (FR-17, design §5.5) ──────────────────────────────
+// Each cell is as many whole pixels as fit the window, but never smaller
+// than this, so the board stays usable in a tiny window (the page scrolls
+// instead).
+export const MIN_CELL_SIZE = 10;
+
+// ── Visual effects (NFR-5, NFR-6; design §5.5) ─────────────────────────────
+// The food gently grows and shrinks. One full pulse (big → small → big)
+// takes FOOD_PULSE_MS; at its largest the food is FOOD_PULSE_AMOUNT (12%)
+// bigger than normal. Turned off when the OS "reduce motion" setting is on.
+export const FOOD_PULSE_MS = 1200;
+export const FOOD_PULSE_AMOUNT = 0.12;
+
 // ── Game loop safety (design §5.1) ─────────────────────────────────────────
 // If the browser reports a very long gap between frames (e.g. after the
 // computer sleeps), treat it as at most this long, so the snake doesn't make
