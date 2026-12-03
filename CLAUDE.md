@@ -85,8 +85,11 @@ foodPulseScale (FOOD_PULSE_MS/AMOUNT), reduced motion via matchMedia;
 added: 86 tests passing.
 Preview-pane quirks: viewport emulation doesn't fire `resize`; rAF often
 paused when the pane isn't on screen.
-Next: step 8, planning/manual-test-checklist.md, then connect Vercel and
-deploy (owner approval needed: new service + SDLC phase change).
+Step 8a done: planning/manual-test-checklist.md v1.0 approved (40 checks,
+parts A–H; coverage table maps all 34 requirement IDs). Owner runs A–F
+locally; G after deployment. Open decision: Safari (no Mac available).
+Next: step 8b, connect Vercel and deploy (owner approval needed: new
+service + SDLC phase change). Explain Vercel before connecting anything.
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)
