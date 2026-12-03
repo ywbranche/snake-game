@@ -16,7 +16,8 @@
 // Built in sub-steps:
 //   5a: keys, screens, and a fresh snake drawn.
 //   5b: the game loop: moving, eating, dying, winning.
-//   5c (this version): auto-pause when the window loses focus (FR-12).
+//   5c: auto-pause when the window loses focus (FR-12).
+//   6c: personal best loaded from and saved to localStorage (FR-15).
 
 import { GRID_COLUMNS, MAX_FRAME_GAP_MS } from "./config.js";
 import { createGame, queueTurn, step, stepInterval } from "./game.js";
@@ -24,6 +25,7 @@ import { SCREENS, EVENTS, ACTIONS, transition } from "./state-machine.js";
 import { keyToAction } from "./input.js";
 import { drawGame } from "./renderer.js";
 import { showScreen, updateHud, showResults } from "./ui.js";
+import { getBrowserStorage, loadBest, saveBest } from "./storage.js";
 
 // ── Canvas ──────────────────────────────────────────────────────────────────
 
@@ -37,14 +39,17 @@ const cellSize = canvas.width / GRID_COLUMNS;
 // ── App state (design §3.2) ─────────────────────────────────────────────────
 // Everything about the app AROUND the game. It's the one place main.js keeps
 // changing values; every change goes through the functions below.
-// (personalBest is kept in memory only until storage.js arrives in step 6,
-// so for now it resets when the page is reloaded.)
+
+// The browser's localStorage, or null if it's blocked (FR-15). Asked for
+// once, here; storage.js receives it as a parameter.
+const storage = getBrowserStorage();
 
 const app = {
   screen: SCREENS.START,
   game: null, // no game until the player presses Enter
-  personalBest: 0,
+  personalBest: loadBest(storage), // saved from a previous visit, or 0
   bestAtGameStart: 0, // to decide whether to show "NEW HIGH SCORE!" (FR-16)
+  storageAvailable: storage !== null, // false → the game plays without saving
 };
 
 // ── Game loop timing (design §5.1) ──────────────────────────────────────────
@@ -96,7 +101,9 @@ function performAction(action) {
     app.bestAtGameStart = app.personalBest;
     resetTimer();
   } else if (action === ACTIONS.SAVE_BEST) {
-    // Step 6 will also write the personal best to localStorage here.
+    // The best is already saved as soon as it's beaten (see advanceGame);
+    // saving once more at the end of a game is a cheap safety net.
+    storeBest();
     showResults({
       score: app.game.score,
       best: app.personalBest,
@@ -150,8 +157,11 @@ function advanceGame() {
   app.game = step(app.game);
 
   // FR-16: the personal best updates live as soon as it's beaten.
+  // It's saved right away too (design §5.6), so it survives even if the
+  // tab is closed in the middle of a game. That's at most once per food.
   if (app.game.score > app.personalBest) {
     app.personalBest = app.game.score;
+    storeBest();
   }
 
   if (app.game.status === "dead") {
@@ -160,6 +170,14 @@ function advanceGame() {
     sendEvent(EVENTS.WON); // → Victory screen (FR-14)
   } else {
     updateUi(); // score or level may have changed
+  }
+}
+
+// Write the personal best to storage (FR-15). If storage stops working,
+// remember that and stop trying; the game carries on without saving.
+function storeBest() {
+  if (app.storageAvailable) {
+    app.storageAvailable = saveBest(storage, app.personalBest);
   }
 }
 

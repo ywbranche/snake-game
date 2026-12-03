@@ -71,7 +71,14 @@ Step 5 done (first playable version): js/ui.js (showScreen, updateHud,
 showResults) + js/main.js (keyboard → input/state machine, fixed-timestep
 requestAnimationFrame loop with 250 ms cap, live personal best in memory,
 auto-pause on blur/visibilitychange). Owner played and approved.
-Next: step 6, js/storage.js with tests (personal best in localStorage).
+Step 6 done: js/storage.js (getBrowserStorage, loadBest, saveBest; never
+throws) + tests/storage.test.js (9 tests, fake/broken storage doubles);
+main.js loads the best at startup and saves when beaten. 76 tests passing.
+Owner verified the best survives a reload.
+Note: the Browser preview pane often pauses requestAnimationFrame when not
+on screen, so automated play there is unreliable; owner verifies play.
+Next: step 7, polish (glow, food pulse, reduced motion, mobile message,
+resize to window + devicePixelRatio).
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)
