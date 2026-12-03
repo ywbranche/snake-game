@@ -63,7 +63,11 @@ verify in the browser and the manual checklist.
 Step 3 done: index.html (HUD, canvas, 5 overlay screens; main.js not
 linked yet) + styles.css (palette, neon glow, reduced motion); owner
 approved the start screen. Run the dev server with `npx.cmd serve`
-(PowerShell blocks npx.ps1 scripts). Next: step 4, js/renderer.js.
+(PowerShell blocks npx.ps1 scripts).
+Step 4 done: js/renderer.js, drawGame(context, game, cellSize): background,
+grid, food, rounded snake segments, head with eyes (NFR-8). Verified in the
+browser with a hard-coded state. Glow/pulse/resizing deferred to step 7.
+Next: step 5, js/main.js (first playable version), in sub-steps.
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)
