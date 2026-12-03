@@ -67,7 +67,11 @@ approved the start screen. Run the dev server with `npx.cmd serve`
 Step 4 done: js/renderer.js, drawGame(context, game, cellSize): background,
 grid, food, rounded snake segments, head with eyes (NFR-8). Verified in the
 browser with a hard-coded state. Glow/pulse/resizing deferred to step 7.
-Next: step 5, js/main.js (first playable version), in sub-steps.
+Step 5 done (first playable version): js/ui.js (showScreen, updateHud,
+showResults) + js/main.js (keyboard → input/state machine, fixed-timestep
+requestAnimationFrame loop with 250 ms cap, live personal best in memory,
+auto-pause on blur/visibilitychange). Owner played and approved.
+Next: step 6, js/storage.js with tests (personal best in localStorage).
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)

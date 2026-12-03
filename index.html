@@ -93,7 +93,9 @@
       </div>
     </main>
 
-    <!-- js/main.js will be loaded here in implementation step 5:
-         <script type="module" src="js/main.js"></script> -->
+    <!-- Load the game. type="module" lets the JavaScript files use
+         import/export. Placed at the end of <body> so every element above
+         already exists when main.js looks for it. -->
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>
