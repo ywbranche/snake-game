@@ -58,9 +58,12 @@ placement is predictable.
 js/state-machine.js: transition(screen, event) → { screen, action }.
 js/input.js: keyToAction(key, screen, isRepeat) → turn | event | null.
 All pure modules done: 67 tests passing across 3 test files.
-Next: the browser side (design §8 steps 3–8), starting with index.html +
-styles.css. Not covered by automated tests; verify in the browser and the
-manual checklist.
+Browser side (design §8 steps 3–8) is not covered by automated tests;
+verify in the browser and the manual checklist.
+Step 3 done: index.html (HUD, canvas, 5 overlay screens; main.js not
+linked yet) + styles.css (palette, neon glow, reduced motion); owner
+approved the start screen. Run the dev server with `npx.cmd serve`
+(PowerShell blocks npx.ps1 scripts). Next: step 4, js/renderer.js.
 
 ## Key documents
 - planning/requirements.md: approved requirements (FR-*, NFR-*, TC-*, AC-*)

@@ -1,0 +1,243 @@
+/*
+  styles.css — the neon arcade look (NFR-5) and page layout.
+
+  Sections:
+    1. Palette (CSS custom properties)
+    2. Page basics
+    3. HUD
+    4. Board area and canvas
+    5. Overlay screens
+    6. Small parts (keys, prompt, new high score)
+    7. Reduced motion (NFR-6)
+
+  Colors match js/config.js and design §6. Contrast ratios against
+  --color-bg were calculated with the WCAG formula (NFR-7).
+*/
+
+/* ── 1. Palette ───────────────────────────────────────────────────────────
+   Custom properties ("CSS variables") are defined once here and reused
+   everywhere with var(--name). Change a color here and it changes
+   across the whole page. */
+:root {
+  --color-bg: #0a0e1a; /*        near-black navy */
+  --color-panel: #111830; /*     slightly lighter, for the HUD */
+  --color-grid: #1a2238; /*      subtle lines (decorative) */
+  --color-text: #e6f1ff; /*      near-white, 16.9:1 */
+  --color-muted: #9fb0cc; /*     secondary text */
+  --color-accent: #00e5ff; /*    cyan, 12.5:1 — titles and highlights */
+  --color-snake: #39ff14; /*     neon green, 14.2:1 */
+  --color-food: #ff2e88; /*      hot pink, 5.5:1 */
+
+  /* System fonts only: nothing extra to download (design §9 assumption). */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* ── 2. Page basics ─────────────────────────────────────────────────────── */
+
+/* Make width/height include padding and borders; easier to reason about. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The `hidden` attribute must always win, even over `display: flex` below. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 0%, #16204a 0%, transparent 60%),
+    var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+/* Center everything on the screen, stacked top to bottom. */
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+/* ── 3. HUD (FR-9) ──────────────────────────────────────────────────────── */
+
+.hud {
+  display: flex;
+  gap: 2.5rem;
+  padding: 0.6rem 1.75rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-grid);
+  border-radius: 999px; /* pill shape */
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.hud-value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-shadow: 0 0 8px rgb(0 229 255 / 0.6); /* soft neon glow */
+}
+
+/* ── 4. Board area and canvas ───────────────────────────────────────────── */
+
+/* `position: relative` lets the overlays be placed exactly on top of the
+   canvas (they use `position: absolute` and fill this box). */
+.board-area {
+  position: relative;
+}
+
+#board {
+  display: block;
+  background: var(--color-bg);
+  border: 2px solid var(--color-accent);
+  border-radius: 12px;
+  box-shadow:
+    0 0 12px rgb(0 229 255 / 0.5),
+    0 0 40px rgb(0 229 255 / 0.15);
+}
+
+/* ── 5. Overlay screens ─────────────────────────────────────────────────── */
+
+.overlay {
+  position: absolute;
+  inset: 0; /* stretch to all four edges of .board-area */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  border-radius: 12px;
+  /* Dim the board behind the overlay; it stays faintly visible (design §5.5). */
+  background: rgb(10 14 26 / 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.overlay p {
+  margin: 0;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.5rem, 8vw, 4.5rem); /* scales with the window, within limits */
+  letter-spacing: 0.2em;
+  color: var(--color-snake);
+  text-shadow:
+    0 0 6px rgb(57 255 20 / 0.9),
+    0 0 24px rgb(57 255 20 / 0.5);
+}
+
+.heading {
+  margin: 0;
+  font-size: 2.5rem;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
+  text-shadow: 0 0 12px rgb(0 229 255 / 0.7);
+}
+
+.heading-danger {
+  color: var(--color-food);
+  text-shadow: 0 0 12px rgb(255 46 136 / 0.7);
+}
+
+.heading-win {
+  color: var(--color-snake);
+  text-shadow: 0 0 12px rgb(57 255 20 / 0.7);
+}
+
+.controls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--color-muted);
+}
+
+.stat {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+}
+
+/* ── 6. Small parts ─────────────────────────────────────────────────────── */
+
+/* <kbd> marks a keyboard key; styled to look like a keycap. */
+kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  margin: 0 0.1em;
+  padding: 0.1em 0.45em;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-text);
+  background: var(--color-panel);
+  border: 1px solid var(--color-muted);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+}
+
+/* "Press Enter to start" gently pulses to draw the eye. */
+.prompt {
+  margin-top: 0.75rem !important;
+  color: var(--color-text);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* NFR-8: the new-record message uses text (not just color) and a border. */
+.new-best {
+  padding: 0.3rem 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--color-bg);
+  background: var(--color-snake);
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgb(57 255 20 / 0.7);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ── 7. Reduced motion (NFR-6) ──────────────────────────────────────────────
+   If the operating system's "reduce motion" setting is on, turn off the
+   pulsing. Static glow stays, because it doesn't move. */
+@media (prefers-reduced-motion: reduce) {
+  .prompt,
+  .new-best {
+    animation: none;
+  }
+}

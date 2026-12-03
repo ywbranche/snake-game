@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+  index.html — the page skeleton (design §2, §5.5).
+
+  This file only describes WHAT is on the page. How it looks is in
+  styles.css; how it behaves will be in js/main.js (implementation step 5).
+
+  Layout:
+    HUD (score, best, level)
+    Board area:
+      <canvas>        — the game board, drawn by js/renderer.js (step 4)
+      overlay screens — start, paused, game over, victory, mobile message.
+                        Only one is visible at a time; the rest have the
+                        `hidden` attribute. main.js will switch between them.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snake</title>
+    <meta name="description" content="A neon arcade Snake game for desktop browsers." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <main class="app">
+      <!-- HUD: heads-up display, always visible (FR-9) -->
+      <header class="hud" aria-label="Game status">
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Best</span>
+          <span class="hud-value" id="hud-best">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Level</span>
+          <span class="hud-value" id="hud-level">1</span>
+        </div>
+      </header>
+
+      <div class="board-area">
+        <!-- The board. width/height here are placeholders; the renderer will
+             size the canvas to fit the window (FR-17). -->
+        <canvas id="board" width="480" height="480" role="img"
+                aria-label="Snake game board"></canvas>
+
+        <!-- Overlay screens. aria-live="polite" asks screen readers to
+             announce a screen's text when it appears. -->
+
+        <!-- Start screen (FR-1, FR-2) -->
+        <section class="overlay" id="screen-start" aria-live="polite">
+          <h1 class="title">SNAKE</h1>
+          <ul class="controls">
+            <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Steer</li>
+            <li><kbd>Space</kbd> Pause / resume</li>
+            <li><kbd>Enter</kbd> Start</li>
+          </ul>
+          <p class="stat">Best: <span id="start-best">0</span></p>
+          <p class="prompt">Press <kbd>Enter</kbd> to start</p>
+        </section>
+
+        <!-- Paused (FR-11, FR-12) -->
+        <section class="overlay" id="screen-paused" aria-live="polite" hidden>
+          <h2 class="heading">PAUSED</h2>
+          <p class="prompt">Press <kbd>Space</kbd> to resume</p>
+        </section>
+
+        <!-- Game over (FR-13, FR-16) -->
+        <section class="overlay" id="screen-gameover" aria-live="polite" hidden>
+          <h2 class="heading heading-danger">GAME OVER</h2>
+          <p class="new-best" id="gameover-new-best" hidden>NEW HIGH SCORE!</p>
+          <p class="stat">Score: <span id="gameover-score">0</span></p>
+          <p class="stat">Best: <span id="gameover-best">0</span></p>
+          <p class="prompt">Press <kbd>Enter</kbd> to play again</p>
+        </section>
+
+        <!-- Victory (FR-14, FR-16) -->
+        <section class="overlay" id="screen-victory" aria-live="polite" hidden>
+          <h2 class="heading heading-win">YOU WIN!</h2>
+          <p class="new-best" id="victory-new-best" hidden>NEW HIGH SCORE!</p>
+          <p class="stat">Score: <span id="victory-score">0</span></p>
+          <p class="stat">Best: <span id="victory-best">0</span></p>
+          <p class="prompt">Press <kbd>Enter</kbd> to play again</p>
+        </section>
+
+        <!-- Shown instead of the game on touch-only devices (FR-18, A6) -->
+        <section class="overlay" id="screen-mobile" hidden>
+          <h2 class="heading">DESKTOP ONLY</h2>
+          <p>This game is designed for a desktop browser with a keyboard.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- js/main.js will be loaded here in implementation step 5:
+         <script type="module" src="js/main.js"></script> -->
+  </body>
+</html>
